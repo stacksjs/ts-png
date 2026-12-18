@@ -18,7 +18,7 @@ interface PNGOptions {
   colorType?: number // Output color type
   inputColorType?: number // Input color type
   inputHasAlpha?: boolean // Whether input has alpha channel
-  skipRescale?: boolean // Skip rescaling
+  skipRescale?: boolean // Preserve 16-bit RGBA samples as native-endian bytes in the output Buffer
   deflateLevel?: number // Deflate compression level (0-9)
   deflateStrategy?: number // Deflate compression strategy
   filterType?: number | number[] // Filter type(s)

@@ -81,3 +81,42 @@ test('invalid byte budgets cannot disable the allocation limit', async () => {
     await expect(parse(bytes, { maxDecodedBytes })).rejects.toThrow('PNG decode byte budget')
   }
 })
+
+function png16(width: number, type: number, samples: number[], transparent?: number[]) {
+  const header = Buffer.alloc(13)
+  header.writeUInt32BE(width, 0)
+  header.writeUInt32BE(1, 4)
+  header[8] = 16
+  header[9] = type
+  const be = (values: number[]) => {
+    const bytes = Buffer.alloc(2 * values.length)
+    values.forEach((value, index) => bytes.writeUInt16BE(value, 2 * index))
+    return bytes
+  }
+  return Buffer.concat([
+    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+    chunk('IHDR', header),
+    ...(transparent ? [chunk('tRNS', be(transparent))] : []),
+    chunk('IDAT', deflateSync(Buffer.concat([Buffer.from([0]), be(samples)]))),
+    chunk('IEND', Buffer.alloc(0)),
+  ])
+}
+
+test('16-bit channels scale as samples, with transparency matched before rounding', async () => {
+  const fixtures = [
+    { type: 0, samples: [23360, 28992], rgba: [23360, 23360, 23360, 65535, 28992, 28992, 28992, 65535] },
+    { type: 0, samples: [257, 258], key: [257], rgba: [0, 0, 0, 0, 258, 258, 258, 65535] },
+    { type: 2, samples: [1, 128, 65535, 1, 129, 65535], key: [1, 128, 65535], rgba: [0, 0, 0, 0, 1, 129, 65535, 65535] },
+    { type: 4, samples: [32767, 0, 32768, 65534], rgba: [32767, 32767, 32767, 0, 32768, 32768, 32768, 65534] },
+    { type: 6, samples: [128, 129, 32768, 32767, 0, 65535, 65534, 4096], rgba: [128, 129, 32768, 32767, 0, 65535, 65534, 4096] },
+  ]
+  for (const { type, samples, key, rgba } of fixtures) {
+    const bytes = png16(2, type, samples, key)
+    const scaled = Buffer.from(rgba.map(value => Math.round(value / 257)))
+    const native = Buffer.from(Uint16Array.from(rgba).buffer)
+    expect(png.sync.read(bytes).data).toEqual(scaled)
+    expect(await parse(bytes)).toEqual(scaled)
+    expect(png.sync.read(bytes, { skipRescale: true }).data).toEqual(native)
+    expect(await parse(bytes, { skipRescale: true })).toEqual(native)
+  }
+})

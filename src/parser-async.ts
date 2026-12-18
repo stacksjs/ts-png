@@ -197,11 +197,8 @@ export class ParserAsync extends ChunkStream {
 
     try {
       const bitmapData = dataToBitMap(filteredData, this._bitmapInfo)
-      const bitmapBuffer = Buffer.isBuffer(bitmapData)
-        ? bitmapData
-        : Buffer.from(bitmapData.buffer)
       const normalisedBitmapData = formatNormalizer(
-        bitmapBuffer,
+        bitmapData,
         this._bitmapInfo,
         this._options.skipRescale,
       )

@@ -123,7 +123,7 @@ export function parseSync(buffer: Buffer, options: ParserSyncOptions = {}): Pars
   const unfilteredData = FilterSync(inflatedData, validatedMeta as Parameters<typeof FilterSync>[1])
   const bitmapData = dataToBitMap(unfilteredData, validatedMeta as Parameters<typeof dataToBitMap>[1])
   const normalizedBitmapData = formatNormalizer(
-    Buffer.from(bitmapData.buffer),
+    bitmapData,
     validatedMeta,
     options.skipRescale,
   )

@@ -20,7 +20,7 @@ interface PNGOptions {
   colorType?: number
   inputColorType?: number
   inputHasAlpha?: boolean
-  skipRescale?: boolean
+  skipRescale?: boolean // Preserve 16-bit RGBA samples as native-endian bytes in the output Buffer
   deflateLevel?: number
   deflateStrategy?: number
   filterType?: number | number[]

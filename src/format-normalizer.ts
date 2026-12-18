@@ -49,8 +49,7 @@ function dePalette(
  * Replaces specific colors with transparent pixels
  */
 function replaceTransparentColor(
-  indata: Buffer,
-  outdata: Buffer,
+  indata: Buffer | Uint16Array,
   width: number,
   height: number,
   transColor: number[],
@@ -74,7 +73,7 @@ function replaceTransparentColor(
 
       if (makeTrans) {
         for (let i = 0; i < 4; i++) {
-          outdata[pxPos + i] = 0
+          indata[pxPos + i] = 0
         }
       }
       pxPos += 4
@@ -86,7 +85,7 @@ function replaceTransparentColor(
  * Scales pixel values from the input bit depth to 8 bits
  */
 function scaleDepth(
-  indata: Buffer,
+  indata: Buffer | Uint16Array,
   outdata: Buffer,
   width: number,
   height: number,
@@ -118,7 +117,7 @@ function scaleDepth(
  * @throws {Error} If palette index is invalid
  */
 export function normalizeFormat(
-  indata: Buffer,
+  indata: Buffer | Uint16Array,
   imageData: ImageData,
   skipRescale = false,
 ): Buffer {
@@ -131,28 +130,27 @@ export function normalizeFormat(
     palette,
   } = imageData
 
-  let outdata: Buffer = indata // only different for 16 bits
-
-  if (colorType === 3 && palette) { // paletted
-    dePalette(indata, outdata, width, height, palette)
-  }
-  else {
-    if (transColor) {
-      replaceTransparentColor(indata, outdata, width, height, transColor)
-    }
-
-    // if it needs scaling
-    if (depth !== 8 && !skipRescale) {
-      // if we need to change the buffer size
-      if (depth === 16) {
-        outdata = Buffer.alloc(width * height * 4)
-      }
-      scaleDepth(indata, outdata, width, height, depth)
-    }
+  if (colorType === 3 && palette) {
+    if (!Buffer.isBuffer(indata))
+      throw new Error('Invalid PNG palette samples')
+    dePalette(indata, indata, width, height, palette)
+    return indata
   }
 
-  return outdata
+  // Preserve full samples through tRNS comparison and depth conversion.
+  if (transColor)
+    replaceTransparentColor(indata, width, height, transColor)
+
+  if (depth !== 8 && !skipRescale) {
+    const outdata = Buffer.isBuffer(indata) ? indata : Buffer.alloc(width * height * 4)
+    scaleDepth(indata, outdata, width, height, depth)
+    return outdata
+  }
+
+  // skipRescale exposes native-endian 16-bit samples through the Buffer API.
+  return Buffer.isBuffer(indata)
+    ? indata
+    : Buffer.from(indata.buffer, indata.byteOffset, indata.byteLength)
 }
 
-// Default export for backward compatibility
 export default normalizeFormat
