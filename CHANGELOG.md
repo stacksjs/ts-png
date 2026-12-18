@@ -1,3 +1,23 @@
+[Compare changes](https://github.com/stacksjs/ts-png/compare/v0.1.10...v0.1.11)
+
+## 🐛 Bug Fixes
+
+- **png**: preserve 16-bit samples through transparency and scaling ([3bcd5ea](https://github.com/stacksjs/ts-png/commit/3bcd5ea)) _(by Chris Breuer <chris@stacksjs.com>)_
+
+## 🤖 Continuous Integration
+
+- name the Pantry publish token PANTRY_TOKEN ([b0b022c](https://github.com/stacksjs/ts-png/commit/b0b022c)) _(by Chris <chrisbreuer93@gmail.com>)_
+
+## 🧹 Chores
+
+- release v0.1.11 ([b07b915](https://github.com/stacksjs/ts-png/commit/b07b915)) _(by Chris Breuer <chris@stacksjs.com>)_
+- release v0.1.10 ([ea287d4](https://github.com/stacksjs/ts-png/commit/ea287d4)) _(by Chris <chris@stacksjs.com>)_
+
+## Contributors
+
+- _Chris <chrisbreuer93@gmail.com>_
+- _Chris Breuer <chris@stacksjs.com>_
+
 [Compare changes](https://github.com/stacksjs/ts-png/compare/v0.1.7...v0.1.8)
 
 ## 🐛 Bug Fixes
