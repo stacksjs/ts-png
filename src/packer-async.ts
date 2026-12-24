@@ -8,7 +8,7 @@ interface PackerOptions {
   // Add any specific packer options here
   deflateLevel?: number
   deflateStrategy?: number
-  filterType?: number
+  filterType?: number | number[]
 }
 
 export class PackerAsync extends Transform {

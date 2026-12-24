@@ -19,7 +19,7 @@ interface PNGOptions extends DecodeOptions {
   bitDepth?: 8 | 16
   colorType?: number
   inputColorType?: number
-  filterType?: number
+  filterType?: number | number[]
 }
 
 interface PNGMetadata {

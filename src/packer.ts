@@ -21,6 +21,11 @@ export interface PackerOptions {
   deflateChunkSize?: number
   deflateLevel?: number
   deflateStrategy?: number
+  /**
+   * The scanline filter: one of 0-4 for every line, a list to choose from line
+   * by line, or -1 (the default) to choose from all five.
+   */
+  filterType?: number | number[]
   inputHasAlpha?: boolean
   deflateFactory?: typeof createDeflate
   bitDepth?: 8 | 16
@@ -53,6 +58,7 @@ export class Packer {
       deflateChunkSize: options.deflateChunkSize || 32 * 1024,
       deflateLevel: options.deflateLevel ?? 9,
       deflateStrategy: options.deflateStrategy ?? 3,
+      filterType: options.filterType ?? -1,
       inputHasAlpha: options.inputHasAlpha ?? true,
       deflateFactory: options.deflateFactory || createDeflate,
       bitDepth: options.bitDepth || 8,
@@ -78,6 +84,13 @@ export class Packer {
     if (!SUPPORTED_COLOR_TYPES.includes(this._options.inputColorType)) {
       throw new Error(
         `Option input color type: ${this._options.inputColorType} is not supported at present`,
+      )
+    }
+
+    const filters = [this._options.filterType].flat()
+    if (this._options.filterType !== -1 && (!filters.length || filters.some(type => ![0, 1, 2, 3, 4].includes(type)))) {
+      throw new Error(
+        `Option filter type: ${this._options.filterType} is not supported`,
       )
     }
 
